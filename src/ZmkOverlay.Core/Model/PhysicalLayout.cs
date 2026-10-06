@@ -61,4 +61,7 @@ public enum LayoutSource
 
     /// <summary>手書きの JSON。</summary>
     Json,
+
+    /// <summary>キーボードから ZMK Studio の通信で読んだ。</summary>
+    Keyboard,
 }

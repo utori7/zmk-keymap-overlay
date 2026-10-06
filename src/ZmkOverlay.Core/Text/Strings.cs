@@ -171,6 +171,38 @@ public static class Strings
     public static string GitHubNoKeymap(string repository) =>
         T($"{repository} に .keymap ファイルが見つかりません。", $"No .keymap file was found in {repository}.");
 
+    // ---- キーボードから読む（ZMK Studio の通信） ----
+
+    public static string StudioNoResponse =>
+        T("キーボードから応答がありません。", "The keyboard did not respond.");
+
+    public static string StudioUnexpectedResponse =>
+        T("キーボードから想定外の応答が返りました。", "The keyboard returned an unexpected response.");
+
+    public static string StudioUnlockRequired =>
+        T("キーボードがロックされています。&studio_unlock を押してから、もう一度読んでください。",
+          "The keyboard is locked. Press &studio_unlock and read it again.");
+
+    public static string StudioRpcNotFound =>
+        T("キーボードがこの依頼に対応していません。", "The keyboard does not support this request.");
+
+    public static string StudioKeyboardError(string code) =>
+        T($"キーボードがエラーを返しました（{code}）。", $"The keyboard returned an error ({code}).");
+
+    public static string StudioUnlockTimedOut =>
+        T("アンロックキー（&studio_unlock）が押されませんでした。", "The unlock key (&studio_unlock) was not pressed.");
+
+    public static string StudioNoLayout =>
+        T("キーボードにキーの並びが定義されていません。", "The keyboard has no key positions (physical layout) defined.");
+
+    public static string SnapshotUnreadable(string path) =>
+        T($"キーボードから読んだキーマップのファイルとして読めません: {path}",
+          $"Not a keymap file read from a keyboard: {path}");
+
+    public static string SnapshotTooNew(string path) =>
+        T($"新しい版のアプリで作られたファイルです。アプリを新しくしてください: {path}",
+          $"This file was made by a newer version of the app. Update the app: {path}");
+
     public static string KeyAttrsTooFew(int count) =>
         T($"key_physical_attrs の値が {count} 個しかありません。",
           $"key_physical_attrs has only {count} values.");

@@ -156,6 +156,7 @@ public sealed class ZmkSourceConfig
     /// どこから読むか。"local"（既定）は <see cref="KeymapFile"/> をそのまま読む。
     /// "github" は <see cref="GitHub"/> のリポジトリから取ってきた保存分を読む。
     /// そのときも <see cref="KeymapFile"/> は保存先を指しているので、読み込み自体は同じ。
+    /// "keyboard" はキーボードから読んだ内容（<c>cache/keyboard/</c> の JSON）を読む。<see cref="KeymapFile"/> がそれを指す。
     /// </summary>
     public string Source { get; set; } = "local";
 
@@ -171,6 +172,9 @@ public sealed class ZmkSourceConfig
 
     /// <summary><see cref="ShieldLayoutFolder"/> のシールド名（例 "corne"）。画面に出すのと、取り直すときに使う。</summary>
     public string? Shield { get; set; }
+
+    [JsonIgnore]
+    public bool IsKeyboard => string.Equals(Source, "keyboard", StringComparison.OrdinalIgnoreCase);
 
     [JsonIgnore]
     public bool IsGitHub =>
