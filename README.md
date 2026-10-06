@@ -11,6 +11,8 @@ While you hold a layer key, that layer's keys appear.
 
 - Keeps your keymap on the edge of the screen (the default). You can also switch to showing a layer only while its layer key is held, or only on the layers you pick, leaving out the ones you already know
 - Reads your zmk-config directly — just paste the GitHub URL, or pick a `.keymap` file on your PC
+- With ZMK Studio enabled on your keyboard, reads the keymap straight from the keyboard over USB, including changes made in ZMK Studio.
+  You can save what was read to a file and load it on another PC
 - Works out where the keys are (the physical layout)
   - uses the one in your zmk-config if there is one
   - for keyboards defined in ZMK itself, such as Corne, Lily58 and Sofle, downloads it from ZMK
@@ -42,7 +44,7 @@ Opening `ZmkOverlay.exe` again while it is running opens Settings instead of sta
 
 ## Setup guide
 
-1. **Where is your keymap?** — a GitHub URL, a `.keymap` file on this PC, or a sample
+1. **Where is your keymap?** — a GitHub URL, a `.keymap` file on this PC, the keyboard itself (ZMK Studio), or a sample
 2. **Does this look like your keyboard?** — check the preview; if the keys are misplaced, press **Get from ZMK**,
    or choose a `.dtsi` file that describes the key positions
 3. **Let your keyboard send layer signals** (experimental) — see below
@@ -120,6 +122,13 @@ It never connects at startup, and it never sends your keystrokes or anything els
 **Report the result** and **Report the problem** only open GitHub's report page in your browser.
 They fill in your keyboard, ZMK version and app version; whether to submit is up to you on that page.
 
+### Talking to the keyboard
+
+**Read from the keyboard** talks to the keyboard connected over USB, using ZMK Studio's protocol (nothing goes to the internet).
+It does so only when you press **Read** or **Read again**, and it only sends read requests and, at the end, a request to lock
+the keyboard again. It never writes anything to the keyboard. If the keyboard is locked, you are asked to press its
+`&studio_unlock` key.
+
 ## Settings file
 
 `config.json` lives next to `ZmkOverlay.exe` (or in `%APPDATA%\ZmkOverlay\` if that folder is not writable).
@@ -145,7 +154,13 @@ Settings → General → About.
   Choose it again in the setup guide that opens. If the settings file itself was broken, it was moved to
   `config.broken-<date>.json` and a new one was created
 - **My keymap uses macros such as `ZMK_LAYER(...)` (zmk-helpers)** — not supported yet. The keymap needs to be written as `keymap { ... }`
-- **My zmk-config is private** — the app can't read private repositories. Download the files and choose the `.keymap` on your PC
+- **My zmk-config is private** — the app can't read private repositories. Download the files and choose the `.keymap` on your PC.
+  If ZMK Studio is enabled on your keyboard, you can also read the keymap from the keyboard
+- **The keyboard can't be read** — connect it with a USB cable (Bluetooth does not work). For a split keyboard, connect the half
+  that has ZMK Studio. Close ZMK Studio if it is open in a browser. On a PC where serial ports are blocked by policy,
+  **Save to a file** on another PC and use **Load from a file**
+- **After reading from the keyboard there are no combos, and the layers are called L1 and so on** — combos can't be read from
+  the keyboard, and layers without a `display-name` in the keymap only have numbers. You can name them in Settings → Layers
 - **Can I use it on a work PC?** — it needs no administrator rights or installer and uses no keyboard hook,
   but follow your company's rules
 
