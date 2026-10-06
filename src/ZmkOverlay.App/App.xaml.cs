@@ -92,6 +92,7 @@ public partial class App : Application, ISettingsHost
             if (TryRunRenderMode(e.Args)) return;
             if (TryRunRenderWindowMode(e.Args)) return;
             if (TryRunStartupMode(e.Args)) return;
+            if (TryRunReadKeyboardMode(e.Args)) return;
 
             if (!ClaimSingleInstance())
             {
@@ -185,6 +186,46 @@ public partial class App : Application, ISettingsHost
 
             Render.OffscreenRenderer.RenderToPng(panels[slot], file);
             Console.WriteLine(file);
+        }
+
+        Shutdown();
+        return true;
+    }
+
+    /// <summary>
+    /// 開発用: --read-keyboard &lt;出力ファイル&gt; で、つないだキーボードを読んで JSON に書き出して終了する。
+    /// 画面を出さずに、読み取りの具合（どのポートが答えたか、何が読めたか）を確かめるため。
+    /// 設定ファイルには触らない。常駐しないので、常駐中のアプリと並べて動かせる。
+    /// </summary>
+    private bool TryRunReadKeyboardMode(string[] args)
+    {
+        var index = Array.FindIndex(args, a => a is "--read-keyboard");
+        if (index < 0) return false;
+
+        var output = index + 1 < args.Length ? args[index + 1] : "keyboard.json";
+
+        try
+        {
+            var (found, busy) = StudioPorts.Find(CancellationToken.None);
+            foreach (var port in busy) Console.WriteLine($"busy: {port}");
+            foreach (var keyboard in found) Console.WriteLine($"found: {keyboard.Port}  {keyboard.Name}  {keyboard.SerialNumber}");
+
+            if (found.Count > 0)
+            {
+                using var connection = SerialStudioConnection.Open(found[0].Port);
+                var snapshot = Core.Studio.KeyboardReader.Read(
+                    new Core.Studio.StudioClient(connection),
+                    () => Console.WriteLine("press &studio_unlock on the keyboard"),
+                    TimeSpan.FromMinutes(1),
+                    ProjectLinks.AppVersion);
+
+                snapshot.Save(output);
+                Console.WriteLine($"{output}  layers={snapshot.Layers.Count} keys={snapshot.Layout.Keys.Count} lockingDisabled={snapshot.LockingDisabled}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
         }
 
         Shutdown();
@@ -564,7 +605,8 @@ public partial class App : Application, ISettingsHost
             _overlay!.Layers,
             id => config.ManualLayerHotkey(id) is { } spec && !HotkeyRules.TypesCharacter(spec) ? spec.ToString() : null,
             setupInProgress: config.SetupStep is not null,
-            clickThroughHotkey: ClickThroughHotkeyText(config));
+            clickThroughHotkey: ClickThroughHotkeyText(config),
+            readsKeyboard: config.Zmk.IsKeyboard);
 
     /// <summary>登録するときだけ、トレイにショートカットを出す。割り当てが無ければ null。</summary>
     private static string? ClickThroughHotkeyText(AppConfig config) =>
@@ -584,6 +626,7 @@ public partial class App : Application, ISettingsHost
     /// <summary>
     /// 設定ファイルとキーマップを読み直す。GitHub から読んでいるときは、先に取り直す。
     /// 通信できなくても保存済みのファイルで続ける。起動や表示を通信に依存させないため。
+    /// キーボードから読んでいるときは、キーボードから読み直す（読む画面を出す。やめたら保存済みのもので続ける）。
     /// </summary>
     private async void Reload()
     {
@@ -591,6 +634,20 @@ public partial class App : Application, ISettingsHost
         {
             var (config, path, _, _) = LoadConfig(recover: false);
             _configPath = path;
+
+            if (config.Zmk.IsKeyboard)
+            {
+                if (!TryApply(config, save: false, reload: true, out var loadError))
+                {
+                    ShowError(UiText.ReloadFailed, new InvalidOperationException(loadError));
+                    return;
+                }
+
+                var (_, readError) = SourceActions.ReadFromKeyboard(null, this);
+                if (readError is not null)
+                    _tray?.Notify(UiText.KeyboardReadTitle, readError, System.Windows.Forms.ToolTipIcon.Warning);
+                return;
+            }
 
             var fetched = false;
             if (config.Zmk.IsGitHub)

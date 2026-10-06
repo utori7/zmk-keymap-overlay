@@ -192,6 +192,13 @@ public sealed class ZmkSourceConfig
     [JsonIgnore]
     public bool IsEnabled => !string.IsNullOrWhiteSpace(KeymapFile);
 
+    /// <summary>
+    /// .keymap のファイルを読んでいるか（PC のファイルか GitHub）。キーボードから読んだときは false。
+    /// キーの並びを選び直す・ZMK 本体から取る・書き換えを作る、はこのときだけできる。
+    /// </summary>
+    [JsonIgnore]
+    public bool ReadsKeymapFile => IsEnabled && !IsKeyboard;
+
     public Dictionary<int, string> ParseIndexed(Dictionary<string, string> source)
     {
         var result = new Dictionary<int, string>();

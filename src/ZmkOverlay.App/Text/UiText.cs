@@ -216,6 +216,105 @@ internal static class UiText
 
     public static string GitHubRefreshFailed =>
         T("GitHub から取り直せませんでした。保存済みのファイルで続けます", "Could not fetch from GitHub. Continuing with the saved files");
+    // キーボードから読む（ZMK Studio の通信）
+    public static string SectionKeyboard => T("キーボードから読み込む", "Read from the keyboard");
+
+    public static string KeyboardNote =>
+        T("ZMK Studio を有効にしたキーボードを USB でつなぎ、「読む」を押してください。ZMK Studio で変えた配置もそのまま読めます。" +
+          "読むだけで、キーボードには何も書き込みません。",
+          "Connect a keyboard with ZMK Studio enabled over USB and press Read. Changes made in ZMK Studio are read as they are. " +
+          "The app only reads; it writes nothing to the keyboard.");
+
+    public static string KeyboardRead => T("読む…", "Read…");
+    public static string KeyboardReadAgain => T("読み直す…", "Read again…");
+    public static string KeyboardImport => T("ファイルから読み込む…", "Load from a file…");
+    public static string KeyboardExport => T("ファイルに書き出す…", "Save to a file…");
+
+    public static string KeyboardInUse(string name, DateTimeOffset readAt) =>
+        T($"キーボード「{name}」から読んだもの（{readAt.LocalDateTime:yyyy-MM-dd HH:mm}）",
+          $"Read from the keyboard \"{name}\" ({readAt.LocalDateTime:yyyy-MM-dd HH:mm})");
+
+    public static string KeyboardNoCombos =>
+        T("キーボードから読んだときは、コンボは表示されません（キーボードから取り出せないため）。",
+          "Combos are not shown when the keymap is read from the keyboard (they cannot be read from it).");
+
+    public static string KeyboardLockingDisabled =>
+        T("このキーボードは ZMK Studio のロックが無効になっています（CONFIG_ZMK_STUDIO_LOCKING=n）。" +
+          "この PC のどのアプリからでも、いつでもキーマップを書き換えられる状態です。",
+          "ZMK Studio locking is turned off on this keyboard (CONFIG_ZMK_STUDIO_LOCKING=n). " +
+          "Any app on this PC can change its keymap at any time.");
+
+    public static string NotInUse => T("使っていません", "Not in use");
+
+    public static string LayoutFromKeyboard => T("キーボードから読んだもの", "Read from the keyboard");
+
+    public static string KeyboardFileFilter =>
+        T("キーボードから読んだキーマップ (*.json)|*.json|すべてのファイル (*.*)|*.*",
+          "Keymap read from a keyboard (*.json)|*.json|All files (*.*)|*.*");
+
+    public static string KeyboardExportTitle => T("キーマップを書き出す", "Save the keymap");
+    public static string KeyboardImportTitle => T("キーマップを読み込む", "Load a keymap");
+
+    public static string KeyboardExported(string path) => T($"書き出しました: {path}", $"Saved: {path}");
+
+    // 読むときの小さな画面
+    public static string KeyboardReadTitle => T("キーボードから読む", "Read from the keyboard");
+    public static string KeyboardSearching => T("キーボードを探しています…", "Looking for the keyboard…");
+    public static string KeyboardReading(string name) => T($"「{name}」を読んでいます…", $"Reading \"{name}\"…");
+
+    public static string KeyboardPressUnlock(string name) =>
+        T($"「{name}」の &studio_unlock キーを押してください。", $"Press the &studio_unlock key on \"{name}\".");
+
+    public static string KeyboardUnlockNote =>
+        T("キーボードは ZMK Studio の操作をロックしています。読むには、キーマップに入っている &studio_unlock キーを 1 回押します。" +
+          "読み終わったら、すぐにロックし直します。キーマップにこのキーが無いと読めません。",
+          "The keyboard locks ZMK Studio access. To read it, press the &studio_unlock key in your keymap once. " +
+          "The app locks it again as soon as it is done. Without that key in the keymap, the keyboard cannot be read.");
+
+    public static string KeyboardChoose => T("読むキーボードを選んでください。", "Choose the keyboard to read.");
+
+    public static string KeyboardNotFound =>
+        T("ZMK Studio が有効なキーボードが見つかりません。",
+          "No keyboard with ZMK Studio enabled was found.");
+
+    public static string KeyboardNotFoundHelp =>
+        T("・キーボードを USB ケーブルでつないでください（Bluetooth では読めません）。\n" +
+          "・分割キーボードは、ZMK Studio が入っている側（たいていは左手）をつなぎます。\n" +
+          "・ファームで ZMK Studio が有効になっている必要があります。\n" +
+          "・ブラウザで ZMK Studio を開いていたら、閉じてください。",
+          "• Connect the keyboard with a USB cable (it cannot be read over Bluetooth).\n" +
+          "• For a split keyboard, connect the half that has ZMK Studio (usually the left).\n" +
+          "• ZMK Studio must be enabled in the firmware.\n" +
+          "• If ZMK Studio is open in a browser, close it.");
+
+    public static string KeyboardPortsBusy(string ports) =>
+        T($"使用中で開けなかったポート: {ports}。ZMK Studio などがつないでいるかもしれません。",
+          $"Ports that were in use: {ports}. ZMK Studio or another app may be connected.");
+
+    public static string KeyboardSearchAgain => T("もう一度探す", "Search again");
+    public static string KeyboardReadButton => T("読む", "Read");
+    public static string Cancel => T("やめる", "Cancel");
+
+    public static string KeyboardReadFailed(string reason) =>
+        T($"読めませんでした: {reason}", $"Could not read the keyboard: {reason}");
+
+    public static string ReadFromKeyboardMenu => T("キーボードから読み直す…", "Read from the keyboard again…");
+
+    public static string ChoiceKeyboardTitle => T("キーボードの中にある（ZMK Studio）", "In the keyboard (ZMK Studio)");
+
+    public static string ChoiceKeyboardNote =>
+        T("ZMK Studio で配置を変えている人向けです。キーボードを USB でつないで読みます。ほかの PC で書き出したファイルも読み込めます。",
+          "For people who change their keymap with ZMK Studio. Connect the keyboard over USB and read it. " +
+          "You can also load a file saved on another PC.");
+
+    public static string FirmwareLeadKeyboard =>
+        T("キーボードから読んだキーマップは、ここでは書き換えられません。自動でレイヤーを切り替えるには、" +
+          "GitHub か PC のファイルからキーマップを読み、ここで書き換えてください。書き換えが入っていれば、下に合図キーが出ます。",
+          "A keymap read from the keyboard cannot be changed here. To follow layers automatically, load your keymap from GitHub " +
+          "or a file on this PC and update it here. If the keyboard already has the update, its signal keys are listed below.");
+
+    public static string FirmwareNoSignal => T("合図キーなし", "No signal key");
+
     public static string SectionPhysicalLayout => T("キーの並び（物理レイアウト）", "Key positions (physical layout)");
     public static string KeymapFileLabel => T("キーマップ", "Keymap");
     public static string LayoutFileLabel => T("物理レイアウト", "Physical layout");

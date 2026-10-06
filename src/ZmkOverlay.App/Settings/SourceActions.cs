@@ -5,6 +5,7 @@ using System.Windows;
 using ZmkOverlay.App.Text;
 using ZmkOverlay.Core.Config;
 using ZmkOverlay.Core.Model;
+using ZmkOverlay.Core.Studio;
 using ZmkOverlay.Core.Text;
 using ZmkOverlay.Core.Zmk;
 
@@ -31,7 +32,7 @@ internal static class SourceActions
 
     /// <summary>いまのキーマップのフォルダ。ファイルを選ぶ画面の最初の場所に使う。</summary>
     public static string? KeymapFolder(ISettingsHost host) =>
-        host.Config.Zmk.IsEnabled
+        host.Config.Zmk.ReadsKeymapFile
             ? Path.GetDirectoryName(ConfigPaths.Resolve(host.ConfigPath, host.Config.Zmk.KeymapFile!))
             : null;
 
@@ -128,11 +129,106 @@ internal static class SourceActions
         return host.TryApply(next, out error, reloadKeymap: true);
     }
 
+    // ---- キーボードから読む ----
+
+    /// <summary>
+    /// キーボードから読んで使う。取り消したら Applied は false で、Error は null。
+    /// 読む画面（<see cref="KeyboardReadWindow"/>）が、探す・選ぶ・アンロックを待つ・読む、を受け持つ。
+    /// </summary>
+    public static (bool Applied, string? Error) ReadFromKeyboard(Window? owner, ISettingsHost host)
+    {
+        var dialog = new KeyboardReadWindow();
+        if (owner is not null) dialog.Owner = owner;
+        else dialog.WindowStartupLocation = WindowStartupLocation.CenterScreen;   // トレイから開いたとき
+        if (dialog.ShowDialog() != true || dialog.Result is null) return (false, null);
+
+        return UseSnapshot(host, dialog.Result);
+    }
+
+    /// <summary>ほかの PC で書き出したファイルを読み込んで使う。</summary>
+    public static (bool Applied, string? Error) ImportKeyboardFile(Window owner, ISettingsHost host)
+    {
+        var path = PickFile(owner, UiText.KeyboardImportTitle, UiText.KeyboardFileFilter, null);
+        if (path is null) return (false, null);
+
+        try
+        {
+            return UseSnapshot(host, KeyboardSnapshot.Load(path));
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            return (false, ex.Message);
+        }
+    }
+
+    /// <summary>キーボードから読んだ内容をファイルに書き出す。書き出したら、その場所を返す。</summary>
+    public static string? ExportKeyboardFile(Window owner, ISettingsHost host)
+    {
+        var snapshot = CurrentSnapshot(host);
+        if (snapshot is null) return null;
+
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = UiText.KeyboardExportTitle,
+            Filter = UiText.KeyboardFileFilter,
+            FileName = Path.GetFileName(snapshot.StoreRelativePath()),
+        };
+
+        if (dialog.ShowDialog(owner) != true) return null;
+
+        snapshot.Save(dialog.FileName);
+        return dialog.FileName;
+    }
+
+    /// <summary>いま使っている「キーボードから読んだ内容」。キーボードから読んでいない・読めないときは null。</summary>
+    public static KeyboardSnapshot? CurrentSnapshot(ISettingsHost host)
+    {
+        var zmk = host.Config.Zmk;
+        if (!zmk.IsKeyboard || !zmk.IsEnabled) return null;
+
+        try
+        {
+            return KeyboardSnapshot.Load(ConfigPaths.Resolve(host.ConfigPath, zmk.KeymapFile!));
+        }
+        catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 読んだ内容を設定ファイルの隣（<c>cache/keyboard/</c>）に保存して、読み込み元にする。
+    /// 先に保存してから反映するので、反映できなかったときも保存したものは残る（次に読み直すまでの控え）。
+    /// </summary>
+    private static (bool Applied, string? Error) UseSnapshot(ISettingsHost host, KeyboardSnapshot snapshot)
+    {
+        var relative = snapshot.StoreRelativePath();
+
+        try
+        {
+            snapshot.Save(ConfigPaths.Resolve(host.ConfigPath, relative));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return (false, ex.Message);
+        }
+
+        var next = host.Config.Clone();
+        next.Zmk.Source = "keyboard";
+        next.Zmk.KeymapFile = relative;
+        next.Zmk.PhysicalLayoutFile = null;   // キーの並びもキーボードから読んだものを使う
+        next.Zmk.ShieldLayoutFolder = null;
+        next.Zmk.Shield = null;
+
+        return host.TryApply(next, out var error, reloadKeymap: true) ? (true, null) : (false, error);
+    }
+
     /// <summary>いまの読み込み元。</summary>
     public static string SourceDescription(ISettingsHost host)
     {
         var zmk = host.Config.Zmk;
 
+        if (zmk.IsKeyboard && CurrentSnapshot(host) is { } snapshot) return UiText.KeyboardInUse(snapshot.Name, snapshot.ReadAt);
         if (zmk.IsGitHub) return UiText.GitHubInUse(zmk.GitHub.Repository, zmk.GitHub.Branch, zmk.GitHub.KeymapPath ?? "");
         if (zmk.IsEnabled) return ConfigPaths.Resolve(host.ConfigPath, zmk.KeymapFile!);
 
@@ -152,6 +248,7 @@ internal static class SourceActions
 
         return host.LayoutSource switch
         {
+            LayoutSource.Keyboard => UiText.LayoutFromKeyboard,
             LayoutSource.Keymap => UiText.LayoutInKeymap,
             LayoutSource.FoundNearby => UiText.LayoutFoundNearby(host.LayoutPath ?? ""),
             LayoutSource.ZmkRepository => UiText.LayoutFromZmk(zmk.Shield),

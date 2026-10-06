@@ -46,6 +46,14 @@
 
   <ItemGroup>
     <!--
+      キーボードから読む（ZMK Studio の USB はシリアルポート）。Microsoft 製（dotnet/runtime、MIT）。
+      外部の部品はこれだけで、使うのはキーボードを読むときだけ。
+    -->
+    <PackageReference Include="System.IO.Ports" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
       トレイ用。exe のアイコン（ApplicationIcon）から取り出すと 32px の面しか得られず、
       高 DPI のトレイでぼやけるので、同じファイルを埋め込んで大きさの合う面を選ぶ。
     -->
