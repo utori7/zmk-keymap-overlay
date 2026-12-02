@@ -156,6 +156,7 @@ public sealed class ZmkSourceConfig
     /// どこから読むか。"local"（既定）は <see cref="KeymapFile"/> をそのまま読む。
     /// "github" は <see cref="GitHub"/> のリポジトリから取ってきた保存分を読む。
     /// そのときも <see cref="KeymapFile"/> は保存先を指しているので、読み込み自体は同じ。
+    /// "keyboard" はキーボードから読んだ内容（<c>cache/keyboard/</c> の JSON）を読む。<see cref="KeymapFile"/> がそれを指す。
     /// </summary>
     public string Source { get; set; } = "local";
 
@@ -173,6 +174,9 @@ public sealed class ZmkSourceConfig
     public string? Shield { get; set; }
 
     [JsonIgnore]
+    public bool IsKeyboard => string.Equals(Source, "keyboard", StringComparison.OrdinalIgnoreCase);
+
+    [JsonIgnore]
     public bool IsGitHub =>
         string.Equals(Source, "github", StringComparison.OrdinalIgnoreCase)
         && !string.IsNullOrWhiteSpace(GitHub.Repository);
@@ -187,6 +191,13 @@ public sealed class ZmkSourceConfig
 
     [JsonIgnore]
     public bool IsEnabled => !string.IsNullOrWhiteSpace(KeymapFile);
+
+    /// <summary>
+    /// .keymap のファイルを読んでいるか（PC のファイルか GitHub）。キーボードから読んだときは false。
+    /// キーの並びを選び直す・ZMK 本体から取る・書き換えを作る、はこのときだけできる。
+    /// </summary>
+    [JsonIgnore]
+    public bool ReadsKeymapFile => IsEnabled && !IsKeyboard;
 
     public Dictionary<int, string> ParseIndexed(Dictionary<string, string> source)
     {

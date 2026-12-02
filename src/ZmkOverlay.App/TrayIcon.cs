@@ -55,6 +55,9 @@ public sealed class TrayIcon : IDisposable
     /// <summary>初期設定を途中で閉じているか。メニューの文言を「続ける」に変える。</summary>
     private bool _setupInProgress;
 
+    /// <summary>キーマップをキーボードから読んでいるか。「再読み込み」が「キーボードから読み直す」になる。</summary>
+    private bool _readsKeyboard;
+
     /// <summary>直近のバルーンをクリックしたときの動作。バルーンごとに差し替える。</summary>
     private Action? _balloonClicked;
 
@@ -184,7 +187,7 @@ public sealed class TrayIcon : IDisposable
         _clickable.ToolTipText = UiText.ClickableTip;
         _settings.Text = UiText.Settings;
         _setup.Text = _setupInProgress ? UiText.SetupMenuContinue : UiText.SetupMenu;
-        _reload.Text = UiText.ReloadKeymap;
+        _reload.Text = _readsKeyboard ? UiText.ReadFromKeyboardMenu : UiText.ReloadKeymap;
         _warnings.Text = UiText.ViewWarnings(_currentWarnings.Count);
         _exit.Text = UiText.Exit;
 
@@ -198,8 +201,11 @@ public sealed class TrayIcon : IDisposable
     /// <param name="clickThroughHotkey">クリックの受け取りを切り替えるショートカットの表記。無ければ null。</param>
     public void Configure(
         string toggleHotkey, IReadOnlyList<(int Id, string Name)> layers, Func<int, string?> layerShortcut,
-        bool setupInProgress, string? clickThroughHotkey)
+        bool setupInProgress, string? clickThroughHotkey, bool readsKeyboard)
     {
+        _readsKeyboard = readsKeyboard;
+        _reload.Text = readsKeyboard ? UiText.ReadFromKeyboardMenu : UiText.ReloadKeymap;
+
         _toggle.ShortcutKeyDisplayString = toggleHotkey;
         _clickable.ShortcutKeyDisplayString = clickThroughHotkey;
 

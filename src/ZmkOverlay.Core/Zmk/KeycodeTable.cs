@@ -280,6 +280,20 @@ public static class KeycodeTable
                && function.All(c => char.IsLetter(c) || c == '_');
     }
 
+    /// <summary>
+    /// 表を引いて表示できる名前か。キーボードから読んだ数値を名前に直すとき、別名のうちどれを使うかを決める。
+    /// </summary>
+    public static bool IsKnown(string keycode)
+    {
+        var name = Synonyms.TryGetValue(keycode, out var canonical) ? canonical : keycode;
+
+        return Faces.ContainsKey(name) || JisKeyNames.ContainsKey(name) || NamedKeys.ContainsKey(name)
+               || LocalizedNamedKeys.ContainsKey(name) || ShiftedAliases.ContainsKey(name)
+               || (name.Length == 1 && char.IsLetterOrDigit(name[0]))
+               || IsFunctionKey(name)
+               || Resolve(name, HostLayout.Us, null, shifted: false) is var label && label != name && label.Length > 0;
+    }
+
     /// <summary>修飾キーの名前かどうか。hold 側の表示を短くするのに使う。</summary>
     public static bool IsModifier(string keycode) =>
         NamedKeys.TryGetValue(keycode.Trim(), out var label)

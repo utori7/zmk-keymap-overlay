@@ -1,4 +1,5 @@
 using ZmkOverlay.Core.Config;
+using ZmkOverlay.Core.Studio;
 using ZmkOverlay.Core.Text;
 using ZmkOverlay.Core.Zmk;
 
@@ -55,6 +56,12 @@ public static class KeymapLoader
         if (!File.Exists(keymapPath))
             throw new FileNotFoundException(Strings.KeymapNotFound(keymapPath));
 
+        var hostLayout = config.KeyboardLayout.Equals("us", StringComparison.OrdinalIgnoreCase)
+            ? HostLayout.Us
+            : HostLayout.Jis;
+
+        if (zmk.IsKeyboard) return LoadFromKeyboard(zmk, keymapPath, hostLayout);
+
         string? layoutPath = null;
         if (!string.IsNullOrWhiteSpace(zmk.PhysicalLayoutFile))
         {
@@ -67,9 +74,7 @@ public static class KeymapLoader
         {
             KeymapPath = keymapPath,
             PhysicalLayoutPath = layoutPath,
-            HostLayout = config.KeyboardLayout.Equals("us", StringComparison.OrdinalIgnoreCase)
-                ? HostLayout.Us
-                : HostLayout.Jis,
+            HostLayout = hostLayout,
             LabelOverrides = zmk.LabelOverrides,
             LayerNames = zmk.ParseIndexed(zmk.LayerNames),
             SignalKeys = zmk.ParseIndexed(zmk.SignalKeys),
@@ -88,6 +93,29 @@ public static class KeymapLoader
             FromZmkSource = true,
             LayoutSource = result.LayoutSource,
             LayoutPath = result.LayoutPath,
+        };
+    }
+
+    /// <summary>キーボードから読んだ内容。キーの並びもその中にあるので、探しには行かない。</summary>
+    private static LoadedKeymap LoadFromKeyboard(ZmkSourceConfig zmk, string snapshotPath, HostLayout hostLayout)
+    {
+        var result = SnapshotKeymapReader.Read(KeyboardSnapshot.Load(snapshotPath), new SnapshotReadOptions
+        {
+            HostLayout = hostLayout,
+            LabelOverrides = zmk.LabelOverrides,
+            LayerNames = zmk.ParseIndexed(zmk.LayerNames),
+            SignalKeys = zmk.ParseIndexed(zmk.SignalKeys),
+        });
+
+        JsonStore.Validate(result.Layout, result.Keymap);
+
+        return new LoadedKeymap
+        {
+            Layout = result.Layout,
+            Keymap = result.Keymap,
+            Warnings = result.Warnings,
+            FromZmkSource = true,
+            LayoutSource = result.LayoutSource,
         };
     }
 }

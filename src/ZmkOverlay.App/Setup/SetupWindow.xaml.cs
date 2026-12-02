@@ -353,6 +353,22 @@ public partial class SetupWindow : Window
         else ShowError(error);
     }
 
+    private void OnKeyboardRead(object sender, RoutedEventArgs e)
+    {
+        var (applied, error) = SourceActions.ReadFromKeyboard(this, _host);
+
+        if (applied) ShowStep(SetupStep.Shape);
+        else ShowError(error);
+    }
+
+    private void OnKeyboardImport(object sender, RoutedEventArgs e)
+    {
+        var (applied, error) = SourceActions.ImportKeyboardFile(this, _host);
+
+        if (applied) ShowStep(SetupStep.Shape);
+        else ShowError(error);
+    }
+
     private void OnSampleUse(object sender, RoutedEventArgs e)
     {
         if (SourceActions.UseSample(_host, out var error)) ShowStep(SetupStep.Shape);
@@ -374,12 +390,13 @@ public partial class SetupWindow : Window
 
         ShapeSource.Text = UiText.ShapeSourceLabel(SourceActions.LayoutDescription(_host));
 
-        var fromZmk = config.Zmk.IsEnabled;
-        ShapeBrowse.IsEnabled = fromZmk;
-        ShapeAuto.IsEnabled = fromZmk && !string.IsNullOrWhiteSpace(config.Zmk.PhysicalLayoutFile);
+        // キーボードから読んだときは、キーの並びもキーボードのものなので選び直さない。
+        var fromFile = config.Zmk.ReadsKeymapFile;
+        ShapeBrowse.IsEnabled = fromFile;
+        ShapeAuto.IsEnabled = fromFile && !string.IsNullOrWhiteSpace(config.Zmk.PhysicalLayoutFile);
 
         // 自分の zmk-config にキーの並びがあるなら、ZMK 本体から取る必要はない。
-        ShapeZmkCard.Visibility = fromZmk && _host.LayoutSource is not (LayoutSource.FoundNearby or LayoutSource.Keymap)
+        ShapeZmkCard.Visibility = fromFile && _host.LayoutSource is not (LayoutSource.FoundNearby or LayoutSource.Keymap)
             ? Visibility.Visible
             : Visibility.Collapsed;
 
@@ -436,6 +453,18 @@ public partial class SetupWindow : Window
         if (!config.Zmk.IsEnabled)
         {
             FirmwareLead.Text = UiText.FirmwareLeadSample;
+            return;
+        }
+
+        // キーボードから読んだときは書き換えるファイルが無い。入っている合図キーだけを見せる。
+        if (config.Zmk.IsKeyboard)
+        {
+            FirmwareLead.Text = UiText.FirmwareLeadKeyboard;
+
+            foreach (var layer in _host.Keymap.Layers.Skip(1))
+                FirmwareTable.Children.Add(Row($"L{layer.Index} {layer.Name}".TrimEnd(),
+                    layer.DetectedSignalKey is { } key ? UiText.FirmwareHasSignal(key) : UiText.FirmwareNoSignal));
+
             return;
         }
 
@@ -723,6 +752,9 @@ public partial class SetupWindow : Window
         var zmk = _host.Config.Zmk;
         if (!zmk.IsEnabled) return false;
 
+        // キーボードから読んだときは、書き換えで足した部品の名前から分かる。
+        if (zmk.IsKeyboard) return _host.Keymap.Layers.Any(l => l.DetectedSignalKey is not null);
+
         try
         {
             var text = File.ReadAllText(ConfigPaths.Resolve(_host.ConfigPath, zmk.KeymapFile!));
@@ -744,7 +776,11 @@ public partial class SetupWindow : Window
         string? keyboard = null;
         string? zmkVersion = null;
 
-        if (config.Zmk.IsEnabled)
+        if (config.Zmk.IsKeyboard)
+        {
+            keyboard = SourceActions.CurrentSnapshot(_host)?.Name;
+        }
+        else if (config.Zmk.IsEnabled)
         {
             keyboard = ZmkShieldSync.SuggestShield(config, _host.ConfigPath);
 
@@ -909,6 +945,10 @@ public partial class SetupWindow : Window
             LocalChoiceTitle.Text = UiText.ChoiceLocalTitle;
             LocalChoiceNote.Text = UiText.ChoiceLocalNote;
             LocalBrowse.Content = UiText.Browse;
+            KeyboardChoiceTitle.Text = UiText.ChoiceKeyboardTitle;
+            KeyboardChoiceNote.Text = UiText.ChoiceKeyboardNote;
+            KeyboardRead.Content = UiText.KeyboardRead;
+            KeyboardImport.Content = UiText.KeyboardImport;
             SampleChoiceTitle.Text = UiText.ChoiceSampleTitle;
             SampleChoiceNote.Text = UiText.ChoiceSampleNote;
             SampleUse.Content = UiText.UseSample;

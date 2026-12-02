@@ -65,7 +65,7 @@ English: [configuration.md](configuration.md)
 | `zmk.physicalLayoutFile` | 物理レイアウトを持つ `.dtsi`。省略すると下の順で探す |
 | `zmk.shieldLayoutFolder` | ZMK 本体から取ってきたシールド定義の保存先（「ZMK 本体から取得」で入る） |
 | `zmk.shield` | そのシールド名（例 `corne`） |
-| `zmk.source` | `local`（既定）または `github`。設定画面の「GitHub から読み込む」で取得すると `github` になる |
+| `zmk.source` | `local`（既定）、`github`、`keyboard` のどれか。設定画面の「GitHub から読み込む」で取得すると `github`、「キーボードから読み込む」で読むと `keyboard` になる。`keyboard` のとき、`zmk.keymapFile` はキーボードから読んだ内容のファイル（`cache/keyboard/<名前>-<シリアル番号>.json`）を指す |
 | `zmk.github` | GitHub から読むときの取得元（`repository` / `branch` / `keymapPath`）。取り直しに使う |
 | `zmk.labelOverrides` | キーコードの表示差し替え。例 `{"INT4": "かな"}` |
 | `zmk.layerNames` | レイヤー名の差し替え。既定はノード名から作る（`default_layer` → `DEFAULT`） |

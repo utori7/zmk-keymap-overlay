@@ -198,19 +198,30 @@ public partial class SettingsWindow : Window
                 GitHubStatus.Text = UiText.GitHubInUse(github.Repository, github.Branch, github.KeymapPath ?? "");
                 if (string.IsNullOrWhiteSpace(GitHubUrl.Text)) GitHubUrl.Text = $"https://github.com/{github.Repository}";
             }
-            KeymapPath.Text = fromZmk ? Resolve(config.Zmk.KeymapFile!) : UiText.SampleKeymap;
+            KeymapPath.Text = config.Zmk.ReadsKeymapFile ? Resolve(config.Zmk.KeymapFile!)
+                : config.Zmk.IsKeyboard ? UiText.NotInUse
+                : UiText.SampleKeymap;
             KeymapPath.ToolTip = KeymapPath.Text;
+
+            // キーボードから読んでいるとき。コンボが出ない理由と、ロックが無効なキーボードであることを伝える。
+            var snapshot = SourceActions.CurrentSnapshot(_host);
+            KeyboardRead.Content = snapshot is null ? UiText.KeyboardRead : UiText.KeyboardReadAgain;
+            KeyboardExport.IsEnabled = snapshot is not null;
+            KeyboardStatus.Text = snapshot is null ? "" : SourceActions.SourceDescription(_host) + Environment.NewLine + UiText.KeyboardNoCombos;
+            KeyboardStatus.Visibility = snapshot is null ? Visibility.Collapsed : Visibility.Visible;
+            KeyboardWarning.Text = snapshot is { LockingDisabled: true } ? UiText.KeyboardLockingDisabled : "";
+            KeyboardWarning.Visibility = snapshot is { LockingDisabled: true } ? Visibility.Visible : Visibility.Collapsed;
 
             // 指定が無いときは、どこで見つけたか（または推定したか）を見せる。
             // 推定だと分からないまま使うと、配置の違いに気づけない。
             var hasLayoutFile = !string.IsNullOrWhiteSpace(config.Zmk.PhysicalLayoutFile);
             LayoutPath.Text = SourceActions.LayoutDescription(_host);
             LayoutPath.ToolTip = LayoutPath.Text;
-            LayoutBrowse.IsEnabled = fromZmk;
-            LayoutAuto.IsEnabled = fromZmk && hasLayoutFile;
+            LayoutBrowse.IsEnabled = config.Zmk.ReadsKeymapFile;
+            LayoutAuto.IsEnabled = config.Zmk.ReadsKeymapFile && hasLayoutFile;
 
-            // 自分の zmk-config にキーの並びがあるなら、ZMK 本体から取る必要はない。
-            ZmkLayoutPanel.Visibility = fromZmk && _host.LayoutSource is not (LayoutSource.FoundNearby or LayoutSource.Keymap)
+            // 自分の zmk-config にキーの並びがあるなら、ZMK 本体から取る必要はない。キーボードから読んだときも要らない。
+            ZmkLayoutPanel.Visibility = config.Zmk.ReadsKeymapFile && _host.LayoutSource is not (LayoutSource.FoundNearby or LayoutSource.Keymap)
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
@@ -644,6 +655,10 @@ public partial class SettingsWindow : Window
             GitHubKeymapLabel.Text = UiText.GitHubKeymapLabel;
             GitHubUse.Content = UiText.GitHubUse;
             GitHubRefresh.Content = UiText.GitHubRefresh;
+            KeyboardSection.Text = UiText.SectionKeyboard;
+            KeyboardNote.Text = UiText.KeyboardNote;
+            KeyboardImport.Content = UiText.KeyboardImport;
+            KeyboardExport.Content = UiText.KeyboardExport;
             KeymapSection.Text = UiText.SectionKeymap;
             KeymapFileLabel.Text = UiText.KeymapFileLabel;
             KeymapBrowse.Content = UiText.Browse;
@@ -868,6 +883,31 @@ public partial class SettingsWindow : Window
     }
 
     // ---- キーボード ----
+
+    private void OnKeyboardRead(object sender, RoutedEventArgs e)
+    {
+        var (_, error) = SourceActions.ReadFromKeyboard(this, _host);
+        ShowError(error);
+    }
+
+    private void OnKeyboardImport(object sender, RoutedEventArgs e)
+    {
+        var (_, error) = SourceActions.ImportKeyboardFile(this, _host);
+        ShowError(error);
+    }
+
+    private void OnKeyboardExport(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (SourceActions.ExportKeyboardFile(this, _host) is { } path) KeyboardStatus.Text = UiText.KeyboardExported(path);
+            ShowError(null);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowError(ex.Message);
+        }
+    }
 
     private async void OnBrowseKeymap(object sender, RoutedEventArgs e)
     {

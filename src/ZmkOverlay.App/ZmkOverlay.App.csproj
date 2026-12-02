@@ -18,7 +18,7 @@
     <RootNamespace>ZmkOverlay.App</RootNamespace>
 
     <!-- 設定画面の「バージョン」と、配布 zip の名前（tools/publish.ps1）に使う。 -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Product>ZMK Keymap Overlay</Product>
     <Description>Shows your ZMK keymap on top of the screen</Description>
     <Copyright>Copyright (c) 2026 utori7</Copyright>
@@ -42,6 +42,14 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ZmkOverlay.Core\ZmkOverlay.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      キーボードから読む（ZMK Studio の USB はシリアルポート）。Microsoft 製（dotnet/runtime、MIT）。
+      外部の部品はこれだけで、使うのはキーボードを読むときだけ。
+    -->
+    <PackageReference Include="System.IO.Ports" Version="10.0.12" />
   </ItemGroup>
 
   <ItemGroup>

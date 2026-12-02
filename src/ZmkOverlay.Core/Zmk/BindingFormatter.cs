@@ -17,7 +17,7 @@ public sealed class BindingFormatter
     /// <summary>組み込みビヘイビアが取る引数の数。custom は定義から読む。</summary>
     private static readonly Dictionary<string, int> BuiltinCells = new(StringComparer.Ordinal)
     {
-        ["kp"] = 1, ["mo"] = 1, ["to"] = 1, ["tog"] = 1, ["sl"] = 1,
+        ["kp"] = 1, ["mo"] = 1, ["to"] = 1, ["tog"] = 1, ["sl"] = 1, ["sk"] = 1,
         ["lt"] = 2, ["mt"] = 2,
         ["trans"] = 0, ["none"] = 0,
         ["bootloader"] = 0, ["sys_reset"] = 0, ["reset"] = 0,
@@ -107,6 +107,12 @@ public sealed class BindingFormatter
                     Tap = Keycode(binding.Param(1) ?? "").Tap,
                     Kind = KeyKind.Modifier,
                 };
+
+            case "sk":
+            {
+                var key = Keycode(binding.Param(0) ?? "");
+                return new KeyLabel { Tap = "◇" + key.Tap, Kind = key.Kind };
+            }
 
             case "mkp":
                 return new KeyLabel

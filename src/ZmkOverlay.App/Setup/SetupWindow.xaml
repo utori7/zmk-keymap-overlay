@@ -111,6 +111,20 @@
                         </DockPanel>
                     </Border>
 
+                    <!-- ZMK Studio で配置を変えている人向け。ほかの PC で書き出したファイルもここから。 -->
+                    <Border Style="{StaticResource Card}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button x:Name="KeyboardRead" MinWidth="96" Margin="0,0,0,6" Click="OnKeyboardRead" />
+                                <Button x:Name="KeyboardImport" MinWidth="96" Click="OnKeyboardImport" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="KeyboardChoiceTitle" Style="{StaticResource CardTitle}" />
+                                <TextBlock x:Name="KeyboardChoiceNote" Style="{StaticResource Note}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
                     <Border Style="{StaticResource Card}">
                         <DockPanel>
                             <Button x:Name="SampleUse" DockPanel.Dock="Right" MinWidth="96" Margin="12,0,0,0"

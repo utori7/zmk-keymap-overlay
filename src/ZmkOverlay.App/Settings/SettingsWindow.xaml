@@ -219,6 +219,17 @@
                             <TextBlock x:Name="GitHubStatus" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.85" />
                         </DockPanel>
 
+                        <!-- ZMK Studio で配置を変えている人の本当のキーマップは、キーボードの中にしかない。 -->
+                        <TextBlock x:Name="KeyboardSection" Style="{StaticResource Section}" />
+                        <TextBlock x:Name="KeyboardNote" Style="{StaticResource Note}" />
+                        <WrapPanel Margin="0,4">
+                            <Button x:Name="KeyboardRead" MinWidth="96" Margin="0,0,8,4" Click="OnKeyboardRead" />
+                            <Button x:Name="KeyboardImport" Margin="0,0,8,4" Click="OnKeyboardImport" />
+                            <Button x:Name="KeyboardExport" Margin="0,0,8,4" Click="OnKeyboardExport" />
+                        </WrapPanel>
+                        <TextBlock x:Name="KeyboardStatus" TextWrapping="Wrap" Opacity="0.85" />
+                        <TextBlock x:Name="KeyboardWarning" TextWrapping="Wrap" Margin="0,4,0,0" FontWeight="SemiBold" />
+
                         <TextBlock x:Name="KeymapSection" Style="{StaticResource Section}" />
                         <DockPanel Margin="0,4">
                             <TextBlock x:Name="KeymapFileLabel" Style="{StaticResource FieldLabel}" />

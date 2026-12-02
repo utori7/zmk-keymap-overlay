@@ -69,7 +69,7 @@ hand-written JSON. There is an example at [../data/config.zmk.example.json](../d
 | `zmk.physicalLayoutFile` | A `.dtsi` holding the physical layout. Left out, it is looked up in the order below |
 | `zmk.shieldLayoutFolder` | Where a shield definition downloaded from ZMK is kept (filled in by "Get from ZMK") |
 | `zmk.shield` | That shield's name, e.g. `corne` |
-| `zmk.source` | `local` (default) or `github`. Fetching with "Load from GitHub" in the settings window sets `github` |
+| `zmk.source` | `local` (default), `github` or `keyboard`. Fetching with "Load from GitHub" in the settings window sets `github`, and reading with "Read from the keyboard" sets `keyboard`. With `keyboard`, `zmk.keymapFile` points at the file holding what was read (`cache/keyboard/<name>-<serial number>.json`) |
 | `zmk.github` | Where to fetch from (`repository` / `branch` / `keymapPath`). Used to fetch again |
 | `zmk.labelOverrides` | Replace how a keycode is shown, e.g. `{"INT4": "かな"}` |
 | `zmk.layerNames` | Replace a layer's name. By default it comes from the node name (`default_layer` → `DEFAULT`) |
